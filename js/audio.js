@@ -5,7 +5,7 @@ const Sound = (() => {
   const hz = n => 261.63 * 2 ** (n / 12), PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
   const init = () => {
     if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination); mus = ac.createGain(); mus.gain.value = opt.music ? .22 : 0; mus.connect(ac.destination); }
-    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    if (ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {});
     if (!timer) timer = setInterval(tick, 230);
     return true;
   };
@@ -20,8 +20,19 @@ const Sound = (() => {
     const s = ac.createBufferSource(), l = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; l.type = 'bandpass'; l.frequency.value = f; l.Q.value = q; g.gain.value = v; s.connect(l).connect(g).connect(out); s.start(ac.currentTime + at);
   };
   // Her adanın ezgisi kendi kök sesinden ve adım tohumundan türetilir
+  /* Açılış ezgisi: bu oyun için yazıldı. [vuruş, nota, uzunluk] ; 0 = do */
+  let held = false;
+  const EZGI = [[0, 2, 1], [1, 9, 1], [2, 14, 1], [3, 16, .5], [3.5, 18, .5], [4, 21, 1], [5, 18, 1], [6, 16, 1], [7, 14, .5], [7.5, 16, .5], [8, 18, .5], [8.5, 21, .5], [9, 23, 1], [10, 21, .5], [10.5, 18, .5], [11, 16, .5], [11.5, 14, .5], [12, 16, .5], [12.5, 18, .5], [13, 21, 1], [14, 23, .5], [14.5, 25, .5], [15, 26, 3], [15, 21, 3], [15, 18, 3]];
+  const BAS = [[4, -1], [5, 6], [6, -1], [7, 6], [8, -5], [9, 2], [10, -3], [11, 4], [12, -5], [13, -3], [14, -3], [15, 2]];
+  const intro = B => {
+    if (!opt.music || !init()) return () => {}; held = true; const g = ac.createGain(); g.gain.value = .62; g.connect(ac.destination);
+    for (const [b, n, d] of EZGI) { tone(hz(n), d * B * 1.5 + .15, 'triangle', .3, b * B, 0, g); tone(hz(n + 12), .3, 'sine', .13, b * B, 0, g); if (b >= 8) tone(hz(n - 5), d * B + .1, 'sine', .09, b * B, 0, g); }
+    for (const [b, n] of BAS) { tone(hz(n - 12), B * .9, 'triangle', .36, b * B, 0, g); if (b < 15) for (const k of [0, 7, 12]) tone(hz(n + k), .16, 'triangle', .09, (b + .5) * B, 0, g); }
+    if (opt.sfx) { noise(1.2, 500, .16, 0, .6); for (let b = 8; b < 15; b++) { tone(130, .16, 'sine', .4, b * B, 48, g); noise(.05, 5200, .16, (b + .5) * B); } noise(.9, 6000, .16, 15 * B); }
+    return () => { held = false; g.gain.setTargetAtTime(0, ac.currentTime, .22); setTimeout(() => g.disconnect(), 1500); };
+  };
   const tick = () => {
-    if (!opt.music || document.hidden || !ac) return;
+    if (!opt.music || document.hidden || !ac || held) return;
     const bar = step >> 3, r = Math.abs(Math.sin((step % 64) * 12.9 + root * 7.3) * 9973) % 1;
     if (step % 8 === 0) tone(hz([0, 5, 7, 3 + (root % 2) * 2][bar % 4] + root - 24), 1.5, 'triangle', .5, 0, 0, mus);
     if (step % 2 === 0 ? r < .75 : r < .28) tone(hz(PENTA[(r * 97 | 0) % 7] + root), .55, 'sine', .42, 0, 0, mus);
@@ -61,5 +72,5 @@ const Sound = (() => {
     last = key; if (buf[key]) play(buf[key]); else ac.decodeAudioData(bytes(data)).then(b => { buf[key] = b; play(b); }, go);
   };
   const speak = (txt, o = {}) => { try { if (!opt.voice || !init()) return; const l = [].concat(txt).filter(Boolean).map(q => [q, o.who]); if (cur && o.soft) return; if (cur && o.queue) { if (line.length < 4) line.push(...l); return; } hush(); line = l; next(); } catch (e) { /* ses yok */ } };
-  return { sfx, opt, speak, hush, cast, get last() { return last; }, get talking() { return !!cur; }, unlock: init, setRoot(r) { root = r; }, music(on) { opt.music = on; if (mus) mus.gain.value = on ? .22 : 0; } };
+  return { intro, sfx, opt, speak, hush, cast, get last() { return last; }, get talking() { return !!cur; }, unlock: init, sleep(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); }, setRoot(r) { root = r; }, music(on) { opt.music = on; if (mus) mus.gain.value = on ? .22 : 0; } };
 })();

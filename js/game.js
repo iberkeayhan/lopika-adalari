@@ -23,7 +23,7 @@
   let snap, grain, dprMax = 2, vig, fr = 0, slow = 0, low = false, OY = 0, scene = 'map', isl = null, objs = [], VW = 1280, VH = 720, SC = 1, DPR = 1, t = 0, cam = 0, fx = [], later = [], night = false, nk = 0, item = null, bubble = null, guide = null, art = null, pow = null, shoot = 9, mini = null, held = false, pals = [], toys = [], drag = null, evc = null, idle = 0, wet = 0, splats = [], flash = 0;
   const hero = { x: 160, y: 640, tx: 160, ty: 640, face: 1, st: 0, z: 0, mood: 'ok', mk: 0, ride: null, act: null };
   const keys = {};
-  const size = () => { DPR = Math.min(dprMax, devicePixelRatio || 1); const w = innerWidth, h = innerHeight; cv.width = w * DPR; cv.height = h * DPR; SC = Math.min(h / (h < 480 ? 830 : 776), w / 620); VW = w / SC; VH = h / SC; OY = VH - 720 - (w < 700 || h < 480 ? 104 : 56); if (isl) Scenes.prepare(isl, VW, SC * DPR); vig = null; layoutMap(); };
+  const size = () => { DPR = Math.min(dprMax, devicePixelRatio || 1); const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight; cv.width = w * DPR; cv.height = h * DPR; SC = Math.min(h / (h < 480 ? 830 : 776), w / 620); VW = w / SC; VH = h / SC; OY = VH - 720 - (w < 700 || h < 480 ? 104 : 56); if (isl) Scenes.prepare(isl, VW, SC * DPR); vig = null; layoutMap(); };
 
   /* ── ekran resimleri ve simgeler ── */
   const thumb = (fn, w = 100, s = .75, y = .95) => { const i = Coloring.icon(fn, w, s, y, true); return `<img alt="" src="${i}">`; };
@@ -31,6 +31,9 @@
     map: p => { p.el('#4ab8d0', 0, 0, 28); p.f('#ffd98a', c => { c.ellipse(-8, 4, 14, 8, 0, 0, TAU); }); p.f('#4f9d5b', c => { c.ellipse(-8, 0, 9, 6, 0, 0, TAU); }); p.el('#ffd98a', 13, -9, 8, 5); },
     paint: p => { p.f('#d9a263', c => { c.moveTo(-28, 0); c.bezierCurveTo(-26, -34, 30, -32, 28, 0); c.bezierCurveTo(26, 14, 8, 4, 6, 14); c.bezierCurveTo(6, 30, -28, 28, -28, 0); c.closePath(); }); for (const [k, x, y] of [['#ef4d55', -13, -8], ['#ffe27a', 1, -15], ['#4ab8d0', 15, -7], ['#4f9d5b', -14, 8]]) p.el(k, x, y, 5.5); },
     album: p => { p.rr('#7367c7', -25, -22, 50, 44, 7); p.rr('#fff', -17, -14, 34, 28, 4); p.f('#4f9d5b', c => { c.moveTo(-15, 12); c.lineTo(-4, -4); c.lineTo(4, 5); c.lineTo(9, 0); c.lineTo(15, 12); c.closePath(); }); p.el('#ffcf3f', 8, -7, 4); },
+    tam: p => p.s('#40355c', 7, c => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.moveTo(a * 21, b * 7); c.lineTo(a * 21, b * 21); c.lineTo(a * 7, b * 21); } }),
+    dar: p => p.s('#40355c', 7, c => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.moveTo(a * 8, b * 22); c.lineTo(a * 8, b * 8); c.lineTo(a * 22, b * 8); } }),
+    gec: p => p.f('#40355c', c => { for (const x of [-20, 4]) { c.moveTo(x, -18); c.lineTo(x + 22, 0); c.lineTo(x, 18); c.closePath(); } }),
     set: p => { p.f('#6a5f86', c => star(c, 0, 0, 28, 8, .74)); p.el('#fffaf0', 0, 0, 10); },
     photo: p => { p.rr('#40355c', -28, -16, 56, 38, 9); p.rr('#40355c', -11, -24, 22, 12, 4); p.el('#a9e3ef', 0, 3, 13); p.el('#fff', -4, -1, 4); },
     back: p => p.s('#40355c', 8, c => { c.moveTo(8, -18); c.lineTo(-12, 0); c.lineTo(8, 18); }), x: p => p.s('#40355c', 8, c => { c.moveTo(-14, -14); c.lineTo(14, 14); c.moveTo(14, -14); c.lineTo(-14, 14); }),
@@ -53,7 +56,7 @@
   function layoutMap() {
     const tall = VW < 900, top = tall ? 285 : 110;
     const P2 = tall ? L.map((_, i) => [i % 2 ? .72 : .27, .01 + i * .134]) : [[.12, .74], [.21, .24], [.37, .7], [.45, .2], [.61, .68], [.69, .2], [.86, .72], [.89, .26]];
-    spots = P2.map(([a, b]) => [a * VW, top + b * (VH - top - 40)]); const s = tall ? .66 : .94;
+    const s = tall ? .66 : Math.min(.94, .94 * VW / 1240), x0 = Math.max(.12 * VW, 176 * s), x1 = VW - Math.max(.11 * VW, 142 * s); spots = P2.map(([a, b]) => [tall ? a * VW : x0 + (a - .12) / .77 * (x1 - x0), top + b * (VH - top - 40)]);
     [...$('spots').children].forEach((b, i) => { b.style.left = spots[i][0] * SC + 'px'; b.style.top = (spots[i][1] - 20) * SC + 'px'; b.style.width = 230 * s * SC + 'px'; b.style.height = 230 * s * SC + 'px'; }); spots.s = s;
   }
   function buildMap() {
@@ -63,6 +66,12 @@
   const decor = { koy: [['fener', -10, 0, .4], ['sandal', 74, 26, .3]], koyu: [['ev', -34, 6, .46], ['saat', 52, 0, .38]], orman: [['agac', -20, 0, .36], ['mantar0', 60, 20, .5]], kar: [['ev', 34, 6, .42], ['kardan', -48, 16, .46]], magara: [['kris1', -34, 10, .85], ['kris4', 30, 4, .95], ['kris0', 70, 24, .5]], bulut: [['kusak', 0, 12, .42], ['anahtar', 0, 14, .3]], mutfak: [['buzluk', -52, 2, .4], ['tava', 40, 14, .5]], bahce: [['salincak', -34, 4, .42], ['kabak', 54, 22, .42]] };
   const LANDC = { koy: ['#f3d59a', '#e0b877'], koyu: ['#a8c66c', '#c99a62'], orman: ['#6eb060', '#8a5f42'], kar: ['#f8fbff', '#a9bfe6'], magara: ['#6a4ba6', '#46307c'], bulut: ['#ffffff', '#d9cdf0'], mutfak: ['#f3cf92', '#b8703c'], bahce: ['#9cd062', '#8a5a3c'] };
   const minis = {};
+  const bakeIsle = (M, l, op, Q) => { const k = LANDC[l.id]; Art.bake(M, [-140, -190, 140, 90], Q, p => {
+        const G = k => p.f(k, c => { c.moveTo(-114, 20); c.bezierCurveTo(-100, 44, -78, 40, -66, 60); c.bezierCurveTo(-40, 58, -30, 80, 0, 76); c.bezierCurveTo(34, 80, 44, 56, 68, 60); c.bezierCurveTo(80, 40, 104, 42, 114, 20); c.closePath(); });
+        G(op ? k[1] : '#6f9fb0'); p.deco(() => { p.flat = true; for (let j = 0; j < 14; j++) p.el(Art.tint(op ? k[1] : '#6f9fb0', j % 2 ? .22 : -.2), -84 + j * 13, 40 + Islands.rnd(j) * 20, 10, 4); p.flat = false; }); p.el(op ? k[0] : '#a9ccd6', 0, 20, 115, 33);
+        p.deco(() => { p.flat = true; for (let j = 0; j < 26; j++) { const a = Islands.rnd(j) * TAU, q = Math.sqrt(Islands.rnd(j + 3)); p.el(Art.tint(op ? k[0] : '#a9ccd6', j % 2 ? .3 : -.1), Math.cos(a) * q * 100, 20 + Math.sin(a) * q * 26, 12, 3); } p.flat = false; });
+        if (op) for (const [id, a, b, s] of decor[l.id]) p.at(a, 20 + b * .6, () => { const o = l.objs.find(o => o.id === id), q = { s: id === 'kusak' ? 7 : id === 'fener' ? 0 : 4, k: 99, n: 0 }; o.draw(p, q, t, W); if (o.front) o.front(p, q, t); }, 0, s);
+      }, { amb: op ? Scenes.AMB[l.id] : '#8fb8cc', k: 2 }); };
   function drawMap(p) {
     const c = cx; c.fillStyle = Scenes.lin(c, 0, VH, '#2f9fcb', '#45bfd0', '#7fdcd2'); c.fillRect(0, 0, VW, VH);
     p.deco(c => { for (let i = 0; i < 12; i++) { const x = (Islands.rnd(i) * 1.2 * VW + t * 3) % (VW + 400) - 200, y = Islands.rnd(i + 4) * VH, g = c.createRadialGradient(0, 0, 0, 0, 0, 190); g.addColorStop(0, i % 2 ? '#ffffff30' : '#1c78a838'); g.addColorStop(1, i % 2 ? '#ffffff00' : '#1c78a800'); c.save(); c.translate(x, y); c.scale(1.5, .5); c.fillStyle = g; c.fillRect(-190, -190, 380, 380); c.restore(); } });
@@ -70,12 +79,7 @@
     c.setLineDash([4, 22]); for (let i = 0; i < L.length - 1; i++) { const [a, b] = spots[i], [d, e] = spots[i + 1]; p.s(open(i + 1) ? '#fff6c9' : '#2f9fbd', 9, c => { c.moveTo(a, b + 20); c.quadraticCurveTo((a + d) / 2 + 30, (b + e) / 2 + 40, d, e + 20); }); } c.setLineDash([]);
     L.forEach((l, i) => { const [x, y] = spots[i], op = open(i), k = LANDC[l.id];
       const M = minis[l.id] || (minis[l.id] = {}), Q = Math.min(2.4, SC * DPR * spots.s), key = op + '|' + full(l) + Q.toFixed(2);
-      if (M.key !== key || (fr + i * 2) % (low ? 40 : 14) === 0) { M.key = key; Art.bake(M, [-140, -190, 140, 90], Q, p => {
-        const G = k => p.f(k, c => { c.moveTo(-114, 20); c.bezierCurveTo(-100, 44, -78, 40, -66, 60); c.bezierCurveTo(-40, 58, -30, 80, 0, 76); c.bezierCurveTo(34, 80, 44, 56, 68, 60); c.bezierCurveTo(80, 40, 104, 42, 114, 20); c.closePath(); });
-        G(op ? k[1] : '#6f9fb0'); p.deco(() => { p.flat = true; for (let j = 0; j < 14; j++) p.el(Art.tint(op ? k[1] : '#6f9fb0', j % 2 ? .22 : -.2), -84 + j * 13, 40 + Islands.rnd(j) * 20, 10, 4); p.flat = false; }); p.el(op ? k[0] : '#a9ccd6', 0, 20, 115, 33);
-        p.deco(() => { p.flat = true; for (let j = 0; j < 26; j++) { const a = Islands.rnd(j) * TAU, q = Math.sqrt(Islands.rnd(j + 3)); p.el(Art.tint(op ? k[0] : '#a9ccd6', j % 2 ? .3 : -.1), Math.cos(a) * q * 100, 20 + Math.sin(a) * q * 26, 12, 3); } p.flat = false; });
-        if (op) for (const [id, a, b, s] of decor[l.id]) p.at(a, 20 + b * .6, () => { const o = l.objs.find(o => o.id === id), q = { s: id === 'kusak' ? 7 : id === 'fener' ? 0 : 4, k: 99, n: 0 }; o.draw(p, q, t, W); if (o.front) o.front(p, q, t); }, 0, s);
-      }, { amb: op ? Scenes.AMB[l.id] : '#8fb8cc', k: 2 }); }
+      if (M.key !== key || (fr + i * 2) % (low ? 40 : 14) === 0) { M.key = key; bakeIsle(M, l, op, Q); }
       p.at(x, y + Math.sin(t + i) * 4, () => {
         p.deco(c => { c.globalAlpha = .5; p.el('#0f5f86', 6, 62, 128, 34); c.globalAlpha = .55 + Math.sin(t * 1.5 + i) * .15; p.s('#eafff8', 4, c => { c.ellipse(0, 40, 134 + Math.sin(t * 1.5 + i) * 4, 42, 0, 0, TAU); }); }); Art.stamp(p, M);
         if (op) { if (full(l)) p.at(100, -50, () => { p.glow(0, 0, 60, '#ffe27a', .7); p.f('#ffcf3f', c => star(c, 0, 0, 27, 5, .52)); }, Math.sin(t * 2) * .2); }
@@ -338,7 +342,7 @@
     cx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); if (scene === 'map') drawMap(p); else if (scene === 'play') drawPlay(p, ui); else { cx.imageSmoothingQuality = 'high'; cx.drawImage(snap, 0, 0, VW, VH); const b = mbox(); cx.save(); cx.translate(b.x, b.y); cx.scale(b.s, b.s); mini.m.bg(p, VW / b.s, VH / b.s, mini); mini.m.draw(p, mini, VW / b.s); fxDraw(p, mini.p); cx.restore(); p.deco(c => { c.globalCompositeOperation = 'soft-light'; c.fillStyle = Scenes.lin(c, 0, VH, '#fffbe0b0', '#ffffff00', '#2a0f5a90'); c.fillRect(0, 0, VW, VH); }); p.deco(c => { c.globalAlpha = .2; c.scale(1 / (SC * DPR), 1 / (SC * DPR)); c.fillStyle = grain || (grain = c.createPattern(Art.noise(), 'repeat')); c.fillRect(0, 0, cv.width, cv.height); }); }
     if (flash) { cx.globalAlpha = flash; p.rr('#fff', 0, 0, VW, VH, 0); cx.globalAlpha = 1; }
   }
-  let lt = 0; const loop = n => { const raw = (n - lt) / 1000, d = Math.min(.05, raw || .016); lt = n; fr++; if (raw > .034 && raw < .3) { if (++slow > 90 && !low) { low = true; slow = 0; } else if (slow > 90 && DPR > 1) { slow = 0; dprMax = 1; size(); } } else slow = Math.max(0, slow - .5); if ($('color').hidden) { update(d); frame(pen, true); } requestAnimationFrame(loop); };
+  let lt = 0; const loop = n => { const raw = (n - lt) / 1000, d = Math.min(.05, raw || .016); lt = n; fr++; if (raw > .034 && raw < .3) { if (++slow > 90 && !low) { low = true; slow = 0; } else if (slow > 90 && DPR > 1) { slow = 0; dprMax = 1; size(); } } else slow = Math.max(0, slow - .5); if ($('color').hidden && ($('giris').hidden || $('giris').classList.contains('git'))) { update(d); frame(pen, true); } requestAnimationFrame(loop); };
 
   /* ── girdi ── */
   const at = e => [e.clientX / SC, e.clientY / SC];
@@ -391,8 +395,8 @@
     if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true; if (/^Arrow| /.test(e.key)) e.preventDefault(); if (e.key === 'Escape') document.querySelectorAll('.modal,#tasks').forEach(m => { m.hidden = true; }); if (e.repeat || document.querySelector('.modal:not([hidden])') || !$('color').hidden) return;
     if (scene === 'mini' && e.key === ' ' && isl.mini === 'sled') mini.m.down(mini); if (scene === 'play') { if (e.key.toLowerCase() === 'e') ability(); if ((e.key === ' ' || e.key === 'Enter') && !hero.ride) { const o = objs.filter(o => !(o.item && o.s) && Math.abs(o.x - hero.x) < o.w / 2 + 80).sort((a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x))[0]; if (o) { if (o.npc && !item) rec(isl.id).met = 1; useObj(o); } } }
   });
-  addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; }); addEventListener('resize', size);
-  document.addEventListener('pointerdown', () => Sound.unlock(), { passive: true });
+  addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; }); addEventListener('resize', size); if (window.ResizeObserver) new ResizeObserver(() => { if (Math.abs(cv.clientWidth * DPR - cv.width) > 1 || Math.abs(cv.clientHeight * DPR - cv.height) > 1) size(); }).observe(cv);
+  for (const k of ['pointerdown', 'pointerup', 'touchend', 'click']) document.addEventListener(k, () => Sound.unlock(), { passive: true, capture: true }); document.addEventListener('visibilitychange', () => Sound.sleep(document.hidden));
 
   /* ── pencereler ── */
   const click = (id, fn) => $(id).addEventListener('click', () => { sfx.tap(); fn(); });
@@ -421,5 +425,5 @@
   /* ── başlat ── */
   for (const [a, b] of [['bMap', 'map'], ['bPaint', 'paint'], ['bAlbum', 'album'], ['bSet', 'set'], ['bPhoto', 'photo'], ['miniX', 'x'], ['cBack', 'back'], ['cUndo', 'undo'], ['cClear', 'bin'], ['goalS', 'ses']]) ic(a, b);
   loadArt(); size(); show(); requestAnimationFrame(loop);
-  window.__lopika = { swap, enter, W, get s() { return { scene, toys, pals, idle, evc, bubble, isl, objs, hero, item, guide, sv, mini, cam, SC, VH, VW, OY, night }; }, target, useObj, open, full, step(n) { for (let i = 0; i < n; i++) update(.033); }, mbox };
+  window.LopikaUI = { ic, toast, isle: (M, id, Q) => bakeIsle(M, L.find(l => l.id === id), true, Q) }; window.__lopika = { swap, enter, W, get s() { return { scene, toys, pals, idle, evc, bubble, isl, objs, hero, item, guide, sv, mini, cam, SC, VH, VW, OY, night }; }, target, useObj, open, full, step(n) { for (let i = 0; i < n; i++) update(.033); }, mbox };
 })();

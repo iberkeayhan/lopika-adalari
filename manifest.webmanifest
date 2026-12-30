@@ -1,0 +1,17 @@
+{
+  "name": "Lopika Adaları",
+  "short_name": "Lopika",
+  "description": "Türkçe seslendirmeli keşif ve boyama oyunu",
+  "lang": "tr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#2f9fbd",
+  "theme_color": "#2f9fbd",
+  "icons": [
+    { "src": "simge-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "simge-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
