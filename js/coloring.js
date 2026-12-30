@@ -102,6 +102,8 @@ const Coloring = (() => {
   const TOOLS = [['kova', 'Kova'], ['sihir', 'Sihirli'], ['desen', 'Desenli'], ['firca', 'Fırça'], ['pastel', 'Pastel'], ['kusak', 'Gökkuşağı'], ['sim', 'Simli'], ['ayna', 'Aynalı'], ['damga', 'Damga'], ['silgi', 'Silgi']];
   let pc, lc, paint, lineA, page = 0, tool = 'kova', color = COLORS[0], size = 26, stamp = 0, undo = [], work = {}, cb = {}, last, base, stroke, mask, guide, booked = false, hue = 0, inside = true, ready = false;
   const done = {}, KEEP = 'lopika1-boya'; let kept = {}; try { kept = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) { /* boş */ }
+  /* yeni hazır sayfa eklenince sürpriz sayfaların sırası kayar: boyananlar da onlarla birlikte kaysın */
+  try { const o = +(localStorage.getItem('lopika1-hazir') || 54); if (o < FIX) { const n = {}; for (const k in kept) n[+k >= o ? +k + FIX - o : k] = kept[k]; kept = n; localStorage.setItem(KEEP, JSON.stringify(kept)); } if (o !== FIX) localStorage.setItem('lopika1-hazir', FIX); } catch (e) { /* dolu */ }
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
   function renderLine(i) {
     const c = mk(), x = c.getContext('2d', { willReadFrequently: true }), p = new Art.Pen(x, true); p.lw = 2.6; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); PAGES[i][1](p);
