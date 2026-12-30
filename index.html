@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Lopika Adaları</title>
+<meta name="description" content="Sekiz sevimli mekanda geçen, Türkçe seslendirmeli, dokunmatik çocuk keşif ve boyama oyunu.">
+<meta property="og:title" content="Lopika Adaları">
+<meta property="og:description" content="Sekiz mekan, sekiz arkadaş ve kocaman bir boyama kitabı.">
+<meta property="og:image" content="https://iberkeayhan.github.io/lopika-adalari/ekran.png">
+<link rel="icon" type="image/png" href="simge.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Oyun alanı"></canvas>
+
+<div id="ui">
+  <header id="mapTop"><h1>Lopika Adaları</h1><p id="mapHint">Bir adaya dokun, keşfe çık!</p></header>
+  <nav id="spots" aria-label="Adalar"></nav>
+
+  <div id="tl" class="bar">
+    <button id="bMap" class="rnd" aria-label="Haritaya dön"></button>
+    <button id="bHero" class="rnd hero" aria-label="Kahraman ve şapka seç"></button>
+    <div id="bag" hidden aria-label="Çantadaki eşya"></div>
+  </div>
+  <div id="tr" class="bar">
+    <div id="seeds" aria-label="Işık tohumları"></div>
+    <button id="bPaint" class="rnd" aria-label="Boyama atölyesi"></button>
+    <button id="bAlbum" class="rnd" aria-label="Albüm"></button>
+    <button id="bSet" class="rnd" aria-label="Ayarlar"></button>
+  </div>
+  <button id="goal" aria-label="Görev listesini aç"><b id="goalN"></b><i id="goalI"></i><span id="goalT"></span></button>
+  <button id="goalS" class="rnd" aria-label="Görevi sesli dinle"></button>
+  <button id="bTeam" class="rnd" aria-label="Arkadaş tepsisi"></button>
+  <div id="team" hidden aria-label="Sahneye arkadaş yerleştir"></div>
+  <div id="teamHint" hidden aria-hidden="true"></div>
+  <div id="br" class="bar"><button id="bPhoto" class="rnd" aria-label="Fotoğraf çek"></button><button id="bPow" class="pow"><i></i><span></span></button></div>
+
+  <aside id="tasks" hidden><h2></h2><ul></ul><button class="big" data-close>Tamam</button></aside>
+
+  <div id="miniTop" hidden><button id="miniX" class="rnd" aria-label="Mini oyundan çık"></button><div><b id="miniT"></b><span id="miniH"></span><div class="prog"><i id="miniP"></i></div></div></div>
+  <div id="toast" role="status"></div>
+</div>
+
+<section id="wardrobe" class="modal" hidden><div class="card wide"><h2>Kimle gezelim?</h2><div id="heroes"></div><h2>Şapka dolabı</h2><div id="hats"></div><button class="big" data-close>Hazırım!</button></div></section>
+<section id="album" class="modal" hidden><div class="card wide"><h2>Albümüm</h2><div id="pics"></div><button class="big" data-close>Kapat</button></div></section>
+<section id="settings" class="modal" hidden><div class="card"><h2>Ayarlar</h2><button class="row" id="oMusic">Müzik</button><button class="row" id="oSfx">Ses efektleri</button><button class="row" id="oVoice">Yazıları sesli oku</button><button class="row warn" id="oReset">Oyunu baştan başlat</button><button class="big" data-close>Kapat</button></div></section>
+<section id="win" class="modal" hidden><div class="card"><canvas id="winPic" width="640" height="340"></canvas><h2 id="winT"></h2><p id="winP"></p><button class="big" id="winGo"></button><button class="link" data-close>Biraz daha burada kalayım</button></div></section>
+
+<section id="color" hidden>
+  <header><button id="cBack" class="rnd" aria-label="Oyuna dön"></button><h2 id="cTitle"></h2><button id="cHint" class="rnd" aria-label="Renk ipuçlarını göster" hidden></button><button id="cUndo" class="rnd" aria-label="Geri al"></button><button id="cClear" class="rnd" aria-label="Sayfayı temizle"></button><button id="cDown" class="big alt" hidden>İndir</button><button id="cSave" class="big">Albüme koy</button></header>
+  <div id="cTools"></div>
+  <div id="cMid"><div id="paper"><canvas id="cPaint" width="960" height="640"></canvas><canvas id="cDots" width="960" height="640"></canvas><canvas id="cLine" width="960" height="640"></canvas></div></div>
+  <div id="cSide"><div id="cSizes"><button data-z="12" aria-label="İnce"><i style="--d:10px"></i></button><button data-z="26" aria-label="Orta" aria-pressed="true"><i style="--d:18px"></i></button><button data-z="52" aria-label="Kalın"><i style="--d:28px"></i></button></div><button id="cInside" aria-pressed="true">Taşırma</button></div>
+  <div id="cBar"><div id="cColors"></div><div id="cStamps" hidden></div></div>
+  <div id="cCats" aria-label="Boyama bölümleri"></div>
+  <div id="cPages" aria-label="Boyama sayfaları"></div>
+</section>
+
+<script src="js/art.js"></script>
+<script src="js/heroes.js"></script>
+<script src="js/life.js"></script>
+<script src="js/islands.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/devices.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/minigames.js"></script>
+<script src="js/coloring.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
