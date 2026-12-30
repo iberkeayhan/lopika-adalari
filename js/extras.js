@@ -136,6 +136,6 @@ const Extras = (() => {
     l.toys = POS[l.id].map((id, i) => ({ id, x: [440, 1040, 1800, E + 400, E + 650][i], y: 672 - (i % 2) * 22 }));
   }
   /* her görevin resmi: okuma bilmeyenler listeyi resimden tanır */
-  const icon = (l, k) => p => { if (k === 'seed') return Art.seed(p, 0, -48, 0, 2, 0); if (k === 'npc') return p.at(0, -48, () => Islands.ITEMS[l.need].draw(p, 0), 0, 1.7); const o = l.objs.find(o => o.id === k || o.once === k), s = 96 / Math.max(o.w * .92, o.h), st = Object.assign(Object.create(o), { s: { kusak: 7, kardan: 4, evcil: 4 }[k] || 1, k: 9, n: 0 }); p.at(0, 0, () => { o.draw(p, st, .4, null); if (o.front) o.front(p, st, .4); }, 0, s); };
+  const icon = (l, k) => p => { if (k === 'seed') return Art.seed(p, 0, -48, 0, 2, 0); if (k === 'npc') return p.at(0, -48, () => Islands.ITEMS[l.need].draw(p, 0), 0, 1.7); const o = l.objs.find(o => o.id === k || o.once === k), s = 96 / Math.max(o.w * .92, o.h), st = Object.assign(Object.create(o), { s: { kusak: 7, kardan: 4, evcil: 4, kopuk: 2 }[k] || 1, k: 9, n: 0 }); p.at(0, 0, () => { o.draw(p, st, .4, null); if (o.front) o.front(p, st, .4); if (o.ek) o.ek.draw(p, { ana: st, u: 0 }, .4); }, 0, s); };
   return { TOYS, icon };
 })();

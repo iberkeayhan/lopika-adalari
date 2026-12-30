@@ -10,10 +10,10 @@ Okul öncesi çocuklar için Türkçe, dokunmatik bir keşif ve boyama oyunu.
 
 ## Oyunda neler var?
 
-- **Sekiz mekan:** Fener Koyu, Çaydanlık Köyü, Çaydanlık Mutfağı, Sera Bahçesi, Mantar Ormanı, Pamuk Zirve, Kristal Mağara ve Bulut Bahçesi. Bir mekanın görevleri bitince sıradaki açılır.
+- **Dokuz mekan:** Fener Koyu, Fener Evi (dört katlı, içine girilen bir deniz feneri), Çaydanlık Köyü, Çaydanlık Mutfağı, Sera Bahçesi, Mantar Ormanı, Pamuk Zirve, Kristal Mağara ve Bulut Bahçesi. Bir mekanın görevleri bitince sıradaki açılır.
 - **Sekiz oynanabilir karakter:** Nuba, Luma, Mandal, Pofu, Tıkır, Işıl, Mürek ve Kazım. Her birinin kendi sesi ve becerisi var. Ada sakinleri de sahneye çağrılabilir.
 - **Dokunulacak bir sürü eşya:** kaydırak, salıncak, itfaiye hortumu, buzdolabı, tahterevalli ve daha fazlası.
-- **Boyama kitabı:** 54 sayfa, sürpriz sayfalar, renk ipuçları, simli ve aynalı fırçalar.
+- **Boyama kitabı:** 58 sayfa, sürpriz sayfalar, renk ipuçları, simli ve aynalı fırçalar.
 - **Sesli görevler:** okuma bilmeyen çocuklar da tek başına oynayabilir.
 
 ## iPad'de oynama
